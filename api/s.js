@@ -43,7 +43,7 @@ function parsePathParams(req) {
   const rawUrl = String(req.originalUrl || req.url || '');
   const pathPart = rawUrl.split('?')[0];
   const match = pathPart.match(/\/s\/(.+)$/i);
-  const parsed = { ct: '', tt: '', chart: '' };
+  const parsed = { ct: '', tt: '', chart: '', key: '' };
 
   if (match && match[1]) {
     const segments = match[1].split('&');
@@ -55,6 +55,7 @@ function parsePathParams(req) {
       if (k === 'ct' || k === 'candle' || k === 'candletime') parsed.ct = v;
       if (k === 'tt' || k === 'trade' || k === 'tradetime') parsed.tt = v;
       if (k === 'chart' || k === 'image' || k === 'screenshot') parsed.chart = v;
+      if (k === 'key' || k === 'apikey' || k === 'api_key') parsed.key = v;
     }
   }
   return parsed;
@@ -147,7 +148,7 @@ function analyzeChartBuffer(buf, candleTime, tradeTime) {
 const handleChartSignal = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-api-key');
   res.setHeader('Content-Type', 'application/json');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
@@ -155,7 +156,14 @@ const handleChartSignal = async (req, res) => {
   const pathParams = parsePathParams(req);
   const body = req.body && typeof req.body === 'object' ? req.body : {};
 
-  const apiKey = String(req.query?.key || body.key || req.headers['x-api-key'] || '').trim();
+  const apiKey = String(
+    req.query?.key ||
+    body.key ||
+    req.headers['x-api-key'] ||
+    pathParams.key ||
+    ''
+  ).trim();
+
   if (!apiKey) {
     return res.status(401).json({ status: 'error', message: 'valid key is required' });
   }

@@ -1,6 +1,11 @@
 {
+  "version": 2,
   "rewrites": [
-    { "source": "/f", "destination": "/api/f.js" },
-    { "source": "/api/f.js", "destination": "/api/f.js" }
+    { "source": "/s/(.*)", "destination": "/api/s.js" },
+    { "source": "/s", "destination": "/api/s.js" },
+    { "source": "/api/s", "destination": "/api/s.js" },
+    { "source": "/keys", "destination": "/api/key.js" },
+    { "source": "/keys/", "destination": "/api/key.js" },
+    { "source": "/api/key", "destination": "/api/key.js" }
   ]
 }
